@@ -1,27 +1,19 @@
-MACOSX_DEPLOYMENT_TARGET:
-- '11.0'
-MACOSX_SDK_VERSION:
-- '11.0'
 c_stdlib:
-- macosx_deployment_target
-c_stdlib_version:
-- '11.0'
+- vs
 capnproto:
-- 1.5.0
+- 1.6.1
 channel_sources:
-- conda-forge,conda-forge/label/python_rc
+- conda-forge
 channel_targets:
 - conda-forge main
 cxx_compiler:
-- clangxx
+- vs
 cxx_compiler_version:
-- '21'
+- '2022'
 fmt:
 - '12.1'
 libboost_devel:
 - '1.90'
-macos_machine:
-- arm64-apple-darwin20.0.0
 numpy:
 - '2'
 openssl:
@@ -31,9 +23,12 @@ pin_run_as_build:
     min_pin: x.x
     max_pin: x.x
 python:
+- 3.11.* *_cpython
+- 3.12.* *_cpython
+- 3.13.* *_cp313
+- 3.14.* *_cp314
 - 3.15.* *_cp315
 target_platform:
-- osx-arm64
-zip_keys:
-- - python
-  - channel_sources
+- win-64
+zlib:
+- '1'

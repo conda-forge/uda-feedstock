@@ -1,5 +1,5 @@
 context:
-  version: "2.9.3"
+  version: "2.10.0"
 
 recipe:
   name: uda
@@ -7,7 +7,7 @@ recipe:
 
 source:
   url: https://github.com//ukaea/UDA/archive/refs/tags/${{ version }}.tar.gz
-  sha256: c3627ebac5bf5cd10c25cbf79bc4c2adb33989c3860810f0512c4f15ad77e84e
+  sha256: e5d20c5435d81e2e2e9dc350fb66af9b16a62bd2acd33ab69929a0c1cc7bde9e
   patches:
     - patches/udaClient.patch
     - patches/pr-83.patch
@@ -16,7 +16,7 @@ source:
     - patches/export-symbols.patch
 
 build:
-  number: 11
+  number: 0
 
 outputs:
   - staging:

@@ -8,12 +8,6 @@ recipe:
 source:
   url: https://github.com//ukaea/UDA/archive/refs/tags/${{ version }}.tar.gz
   sha256: e5d20c5435d81e2e2e9dc350fb66af9b16a62bd2acd33ab69929a0c1cc7bde9e
-  patches:
-    - patches/udaClient.patch
-    - patches/pr-83.patch
-    - patches/pr-118-remove_cxx_std.patch
-    - patches/exclude-capnp-from-pkgconfig.patch
-    - patches/export-symbols.patch
 
 build:
   number: 0

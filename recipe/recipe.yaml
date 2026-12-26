@@ -28,6 +28,7 @@ outputs:
         - cmake
         - ninja
         - pkgconf
+        - jwt-cpp
         - if: build_platform != target_platform
           then:
             - capnproto
@@ -41,7 +42,6 @@ outputs:
         - openjdk
         - libcurl
         - nlohmann_json
-        - jwt-cpp
         - tomlplusplus
         - if: linux and x86_64
           then: libtirpc
@@ -71,7 +71,11 @@ outputs:
         exclude:
           - ${{ "Library/" if win }}include/uda/c++/**
           - "**/{bin,lib}/*uda_{cpp,jni}*"
-          - Library/lib/uda_*_static.lib
+          - if: win
+            then:
+              - Library/lib/uda_*_static.lib
+            else:
+              - lib/*.a
     requirements:
       run:
         - if: linux and x86_64
@@ -122,7 +126,11 @@ outputs:
             else:
               - lib/libuda_cpp*
         exclude:
-          - ${{ "Library/" if win }}lib/*_static.*
+          - if: win
+            then:
+              - Library/lib/*_static.lib
+            else:
+              - lib/*.a
     requirements:
       ignore_run_exports:
         from_package:
@@ -226,7 +234,11 @@ outputs:
             else:
               - lib/libuda_jni*
         exclude:
-          - ${{ "Library/" if win }}lib/*_static.*
+          - if: win
+            then:
+              - Library/lib/*_static.lib
+            else:
+              - lib/*.a
     requirements:
       run:
         - libuda-client

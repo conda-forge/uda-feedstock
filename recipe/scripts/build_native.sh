@@ -9,7 +9,8 @@ java_bin="${tool_prefix}/lib/jvm/bin"
 
 cmake ${CMAKE_ARGS} -G Ninja \
     -D BUILD_SHARED_LIBS=ON \
-    -D SSLAUTHENTICATION=ON \
+    -D UDA_FETCH_DEPENDENCIES=OFF \
+    -D UDA_BUILD_TESTS=OFF \
     -D CLIENT_ONLY=ON \
     -D SERVER_ONLY=OFF \
     -D ENABLE_TLS=ON \

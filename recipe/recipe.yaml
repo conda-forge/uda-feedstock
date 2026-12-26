@@ -90,7 +90,6 @@ outputs:
       - package_contents:
           lib:
             - uda_client
-            - uda_client2
             - uda_serialisation
           bin:
             - uda_cli
@@ -102,7 +101,6 @@ outputs:
             - uda/structures/*.h
             - uda/clientserver/*.h
             - uda/client/*.h
-            - uda/client2/*.h
             - uda/serialisation/*.h
           files:
             - ${{ "Library/" if win }}lib/pkgconfig/uda-client.pc

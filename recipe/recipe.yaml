@@ -1,22 +1,20 @@
 context:
-  version: "2.9.3"
+  version: "2.10.0"
+  # UDA_SOVERSION in cmake/UDAInstallDirs.cmake
+  soversion: "2.10"
 
 recipe:
   name: uda
   version: ${{ version }}
 
 source:
-  url: https://github.com//ukaea/UDA/archive/refs/tags/${{ version }}.tar.gz
-  sha256: c3627ebac5bf5cd10c25cbf79bc4c2adb33989c3860810f0512c4f15ad77e84e
+  url: https://github.com/ukaea/UDA/archive/refs/tags/${{ version }}.tar.gz
+  sha256: e5d20c5435d81e2e2e9dc350fb66af9b16a62bd2acd33ab69929a0c1cc7bde9e
   patches:
-    - patches/udaClient.patch
-    - patches/pr-83.patch
-    - patches/pr-118-remove_cxx_std.patch
-    - patches/exclude-capnp-from-pkgconfig.patch
-    - patches/export-symbols.patch
+    - patches/client-build.patch
 
 build:
-  number: 11
+  number: 0
 
 outputs:
   - staging:
@@ -45,6 +43,7 @@ outputs:
         - openssl
         - capnproto
         - openjdk
+        - nlohmann_json
         - if: linux and x86_64
           then: libtirpc
         - if: win
@@ -62,18 +61,23 @@ outputs:
       files:
         include:
           - ${{ "Library/" if win }}include/uda/**
-          - ${{ "Library/" if win }}lib/pkgconfig/uda-client*.pc
           - if: win
             then:
               - Library/bin/uda_*.{exe,dll}
               - Library/lib/uda_*.lib
             else:
+              - lib/pkgconfig/uda-client*.pc
+              - lib/pkgconfig/uda-serialisation*.pc
               - bin/uda_*
               - lib/libuda_*.{so,so.*,dylib}
         exclude:
           - ${{ "Library/" if win }}include/uda/c++/**
           - "**/{bin,lib}/*uda_{cpp,jni}*"
-          - Library/lib/uda_*_static.lib
+          - if: win
+            then:
+              - Library/lib/uda_*_static.lib
+            else:
+              - lib/*.a
     requirements:
       run:
         - if: linux and x86_64
@@ -91,9 +95,10 @@ outputs:
           - uda_cli --help
       - package_contents:
           lib:
-            - uda_client
-            - uda_client2
-            - uda_serialisation
+            - if: unix
+              then:
+                - uda_client
+                - uda_serialisation
           bin:
             - uda_cli
           include:
@@ -104,10 +109,19 @@ outputs:
             - uda/structures/*.h
             - uda/clientserver/*.h
             - uda/client/*.h
-            - uda/client2/*.h
             - uda/serialisation/*.h
           files:
-            - ${{ "Library/" if win }}lib/pkgconfig/uda-client.pc
+            - if: win
+              then:
+                - Library/lib/uda_client.lib
+                - Library/bin/uda_client-${{ soversion }}.dll
+                - Library/lib/uda_serialisation.lib
+                - Library/bin/uda_serialisation-${{ soversion }}.dll
+              else:
+                - lib/pkgconfig/uda-client.pc
+                - lib/pkgconfig/uda-client-shared.pc
+                - lib/pkgconfig/uda-serialisation.pc
+                - lib/pkgconfig/uda-serialisation-shared.pc
 
   # C++ wrapper
   - package:
@@ -118,15 +132,19 @@ outputs:
       files:
         include:
           - ${{ "Library/" if win }}include/uda/c++/**
-          - ${{ "Library/" if win }}lib/pkgconfig/uda-cpp.pc
           - if: win
             then:
-              - Library/bin/uda_cpp.*
+              - Library/bin/uda_cpp-${{ soversion }}.dll
               - Library/lib/uda_cpp.*
             else:
+              - lib/pkgconfig/uda-cpp*.pc
               - lib/libuda_cpp*
         exclude:
-          - ${{ "Library/" if win }}lib/*_static.*
+          - if: win
+            then:
+              - Library/lib/*_static.lib
+            else:
+              - lib/*.a
     requirements:
       ignore_run_exports:
         from_package:
@@ -139,15 +157,24 @@ outputs:
               - zlib
               - dlfcn-win32
       run:
-        - libuda-client
+        - ${{ pin_subpackage("libuda-client", upper_bound="x.x") }}
+        - if: linux and x86_64
+          then: libtirpc
       run_exports:
         - ${{ pin_subpackage("uda-cpp", upper_bound="x.x") }}
     tests:
       - package_contents:
           files:
-            - ${{ "Library/" if win }}lib/pkgconfig/uda-cpp.pc
+            - if: win
+              then:
+                - Library/lib/uda_cpp.lib
+                - Library/bin/uda_cpp-${{ soversion }}.dll
+              else:
+                - lib/pkgconfig/uda-cpp.pc
+                - lib/pkgconfig/uda-cpp-shared.pc
           lib:
-            - uda_cpp
+            - if: unix
+              then: uda_cpp
           include:
             - uda/c++/*.hpp
 
@@ -172,7 +199,7 @@ outputs:
             - cython
             - numpy
       host:
-        - libuda-client
+        - ${{ pin_subpackage("libuda-client", exact=True) }}
         - libxml2-devel 2.14.*
         - libboost-devel
         - fmt
@@ -213,6 +240,8 @@ outputs:
           imports:
             - pyuda
           pip_check: true
+      - script:
+          - python -c "from importlib.metadata import version; assert version('pyuda') == '${{ version }}'"
 
   # Java wrapper
   - package:
@@ -230,18 +259,22 @@ outputs:
             else:
               - lib/libuda_jni*
         exclude:
-          - ${{ "Library/" if win }}lib/*_static.*
+          - if: win
+            then:
+              - Library/lib/*_static.lib
+            else:
+              - lib/*.a
     requirements:
       run:
-        - libuda-client
+        - ${{ pin_subpackage("libuda-client", upper_bound="x.x") }}
         - openjdk
+        - if: linux and x86_64
+          then: libtirpc
       ignore_run_exports:
         from_package:
           - libxml2-devel
           - libboost-devel
           - capnproto
-          - fmt
-          - openssl
           - if: win
             then:
               - zlib

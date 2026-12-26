@@ -12,6 +12,8 @@ cmake ${CMAKE_ARGS} -G Ninja \
     -D SSLAUTHENTICATION=ON \
     -D CLIENT_ONLY=ON \
     -D SERVER_ONLY=OFF \
+    -D ENABLE_TLS=ON \
+    -D ENABLE_OIDC_AUTH=ON \
     -D ENABLE_CAPNP=ON \
     -D CAPNP_EXECUTABLE="${tool_prefix}/bin/capnp" \
     -D CAPNPC_CXX_EXECUTABLE="${tool_prefix}/bin/capnpc-c++" \

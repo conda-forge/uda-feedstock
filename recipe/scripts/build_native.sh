@@ -9,9 +9,12 @@ java_bin="${tool_prefix}/lib/jvm/bin"
 
 cmake ${CMAKE_ARGS} -G Ninja \
     -D BUILD_SHARED_LIBS=ON \
-    -D SSLAUTHENTICATION=ON \
+    -D UDA_FETCH_DEPENDENCIES=OFF \
+    -D UDA_BUILD_TESTS=OFF \
     -D CLIENT_ONLY=ON \
     -D SERVER_ONLY=OFF \
+    -D ENABLE_TLS=ON \
+    -D ENABLE_OIDC_AUTH=ON \
     -D ENABLE_CAPNP=ON \
     -D CAPNP_EXECUTABLE="${tool_prefix}/bin/capnp" \
     -D CAPNPC_CXX_EXECUTABLE="${tool_prefix}/bin/capnpc-c++" \

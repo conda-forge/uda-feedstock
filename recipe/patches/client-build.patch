@@ -1,0 +1,30 @@
+--- a/cmake/DetermineVersion.cmake
++++ b/cmake/DetermineVersion.cmake
+@@ -1,3 +1,8 @@
+ # Determine the version of the current AL component, based on git describe
++
++# GitHub archives can describe a commit relative to the previous release.
++if( DEFINED ENV{UDA_VERSION} )
++  set( GIT_ARCHIVE_DESCRIBE "$ENV{UDA_VERSION}" )
++endif()
+ 
+ if( NOT GIT_ARCHIVE_DESCRIBE )
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -264,5 +264,6 @@
+ uda_require_nlohmann_json()
+ 
+-if( ENABLE_OIDC_AUTH )
++# Only the server validates JWTs and reads the TOML config.
++if( ENABLE_OIDC_AUTH AND NOT CLIENT_ONLY )
+   uda_require_jwt_cpp()
+   uda_require_tomlplusplus()
+--- a/source/authentication/CMakeLists.txt
++++ b/source/authentication/CMakeLists.txt
+@@ -23,5 +23,5 @@
+ endif()
+ 
+-if( ENABLE_OIDC_AUTH )
++if( ENABLE_OIDC_AUTH AND NOT CLIENT_ONLY )
+   find_package( CURL REQUIRED )
+ endif()

@@ -99,6 +99,13 @@ outputs:
               then:
                 - uda_client
                 - uda_serialisation
+            # Allow optional DLL version suffixes (prefix-dev/rattler-build#2361).
+            - if: win
+              then:
+                - "uda_client{,-*}.dll"
+                - uda_client.lib
+                - "uda_serialisation{,-*}.dll"
+                - uda_serialisation.lib
           bin:
             - uda_cli
           include:
@@ -111,13 +118,8 @@ outputs:
             - uda/client/*.h
             - uda/serialisation/*.h
           files:
-            - if: win
+            - if: unix
               then:
-                - Library/lib/uda_client.lib
-                - Library/bin/uda_client-${{ soversion }}.dll
-                - Library/lib/uda_serialisation.lib
-                - Library/bin/uda_serialisation-${{ soversion }}.dll
-              else:
                 - lib/pkgconfig/uda-client.pc
                 - lib/pkgconfig/uda-client-shared.pc
                 - lib/pkgconfig/uda-serialisation.pc
@@ -165,16 +167,17 @@ outputs:
     tests:
       - package_contents:
           files:
-            - if: win
+            - if: unix
               then:
-                - Library/lib/uda_cpp.lib
-                - Library/bin/uda_cpp-${{ soversion }}.dll
-              else:
                 - lib/pkgconfig/uda-cpp.pc
                 - lib/pkgconfig/uda-cpp-shared.pc
           lib:
             - if: unix
               then: uda_cpp
+            - if: win
+              then:
+                - "uda_cpp{,-*}.dll"
+                - uda_cpp.lib
           include:
             - uda/c++/*.hpp
 
